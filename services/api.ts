@@ -1,5 +1,5 @@
 
-import { MOCK_PATIENTS, MOCK_TIMELINE_EVENTS } from '../constants';
+import { MOCK_PATIENTS, MOCK_TIMELINE_EVENTS, MOCK_DEPARTMENTS } from '../constants';
 import { Patient, AuthResponse } from '../types';
 
 // Trong thực tế, đây là URL của Gateway (VD: https://api-gateway.benhviendonganh.vn)
@@ -28,7 +28,8 @@ export const api = {
           id: username,
           username: username,
           fullName: 'BS.CKII Nguyễn Văn Hùng',
-          department: 'Khoa Ngoại Tổng Hợp',
+          availableDepartments: MOCK_DEPARTMENTS, // User có thể truy cập tất cả các khoa mock
+          // defaultDepartmentId: 'DEP01', // Uncomment để test trường hợp đã có mặc định
           role: 'Doctor'
         }
       };

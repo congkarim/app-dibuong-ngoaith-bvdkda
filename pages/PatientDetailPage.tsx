@@ -161,6 +161,47 @@ const TabButton = ({ label, icon, active, onClick }: { label: string, icon: Reac
   </button>
 );
 
+// --- HELPER COMPONENT: ACCORDION CARD ---
+const AccordionCard = ({ 
+  title, 
+  icon, 
+  children, 
+  defaultOpen = false, 
+  rightElement 
+}: { 
+  title: string; 
+  icon: React.ReactNode; 
+  children: React.ReactNode; 
+  defaultOpen?: boolean;
+  rightElement?: React.ReactNode;
+}) => {
+  const [isOpen, setIsOpen] = useState(defaultOpen);
+
+  return (
+    <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+      <div 
+        onClick={() => setIsOpen(!isOpen)} 
+        className="flex items-center justify-between p-4 cursor-pointer hover:bg-gray-50 transition select-none"
+      >
+        <div className="flex items-center gap-2 font-bold text-gray-800">
+          {icon}
+          {title}
+        </div>
+        <div className="flex items-center gap-2">
+          {rightElement}
+          <ChevronDown size={20} className={`text-gray-400 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+        </div>
+      </div>
+      
+      {isOpen && (
+        <div className="p-4 pt-0 border-t-0 border-gray-100 animate-fade-in">
+          {children}
+        </div>
+      )}
+    </div>
+  );
+};
+
 // --- VIEW COMPONENTS ---
 
 const NotesView = ({ patient }: { patient: Patient }) => {
@@ -747,6 +788,7 @@ const Chip: React.FC<{ label: string; active: boolean; onClick: () => void }> = 
 const OrdersView = ({ patient }: { patient: Patient }) => {
   const [selectedLabPDF, setSelectedLabPDF] = useState<LabResult | null>(null);
   const [selectedLabPACS, setSelectedLabPACS] = useState<LabResult | null>(null);
+  const [showNoteModal, setShowNoteModal] = useState(false);
 
   // Filter labs for "Today" (Mock date 21/05)
   // Logic: In real app, this should compare dates. Here we mock check string includes.
@@ -782,6 +824,14 @@ const OrdersView = ({ patient }: { patient: Patient }) => {
                  {latestClinicalNote ? (
                     <div>
                        <p className="text-sm font-medium text-gray-800 line-clamp-2">{latestClinicalNote.content}</p>
+                       {latestClinicalNote.content.length > 50 && (
+                          <button 
+                            onClick={() => setShowNoteModal(true)}
+                            className="text-xs font-bold text-blue-600 mt-1 hover:underline flex items-center gap-1"
+                          >
+                             Xem thêm
+                          </button>
+                       )}
                        <div className="mt-2 flex gap-3 text-xs text-gray-500">
                           <span>Mạch: <b className="text-gray-800">88</b></span>
                           <span>HA: <b className="text-gray-800">120/80</b></span>
@@ -893,6 +943,56 @@ const OrdersView = ({ patient }: { patient: Patient }) => {
            onClose={() => setSelectedLabPACS(null)}
            title={selectedLabPACS?.name || 'Chẩn đoán hình ảnh'}
         />
+
+        {/* Clinical Note Modal (New) */}
+        {showNoteModal && latestClinicalNote && (
+           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60 p-4 animate-fade-in">
+              <div className="bg-white w-full max-w-md rounded-xl shadow-2xl overflow-hidden animate-slide-up flex flex-col max-h-[80vh]">
+                 {/* Header */}
+                 <div className="bg-blue-50 p-4 border-b border-blue-100 flex justify-between items-center">
+                    <h3 className="font-bold text-blue-800 flex items-center gap-2">
+                       <Activity size={20}/> Diễn biến lâm sàng
+                    </h3>
+                    <button onClick={() => setShowNoteModal(false)} className="p-1 hover:bg-blue-100 rounded-full text-blue-600">
+                       <X size={20}/>
+                    </button>
+                 </div>
+                 
+                 {/* Body */}
+                 <div className="p-5 overflow-y-auto text-gray-800 text-base leading-relaxed whitespace-pre-line flex-1">
+                    {latestClinicalNote.content}
+                    
+                    <div className="mt-6 pt-4 border-t border-gray-100">
+                       <span className="text-xs font-bold text-gray-400 uppercase mb-2 block">Dấu hiệu sinh tồn</span>
+                       <div className="grid grid-cols-3 gap-2">
+                           <div className="bg-gray-50 p-2 rounded text-center border border-gray-100">
+                              <span className="text-xs text-gray-500 block">Mạch</span>
+                              <span className="font-bold text-gray-800">88</span>
+                           </div>
+                           <div className="bg-gray-50 p-2 rounded text-center border border-gray-100">
+                              <span className="text-xs text-gray-500 block">Huyết áp</span>
+                              <span className="font-bold text-gray-800">120/80</span>
+                           </div>
+                           <div className="bg-gray-50 p-2 rounded text-center border border-gray-100">
+                              <span className="text-xs text-gray-500 block">SpO2</span>
+                              <span className="font-bold text-gray-800">98%</span>
+                           </div>
+                       </div>
+                    </div>
+                 </div>
+
+                 {/* Footer - Clear Close Button */}
+                 <div className="p-4 border-t border-gray-100 bg-gray-50">
+                    <button 
+                       onClick={() => setShowNoteModal(false)}
+                       className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-sm transition active:scale-[0.98]"
+                    >
+                       Đóng
+                    </button>
+                 </div>
+              </div>
+           </div>
+        )}
         
         <button className="fixed bottom-6 right-6 w-14 h-14 bg-primary text-white rounded-full shadow-lg flex items-center justify-center hover:bg-green-700 active:scale-95 transition z-50">
            <Plus size={28} />
@@ -956,7 +1056,7 @@ const OverviewView = ({ patient, onViewAllHistory, onUpdatePatient }: {
    return (
       <div className="bg-surface p-4 space-y-4 pb-20">
          
-         {/* 1. THÔNG TIN ĐIỀU TRỊ (Treatment Info) - Highlighted */}
+         {/* 1. THÔNG TIN ĐIỀU TRỊ (Expanded Default) */}
          <div className="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-100">
             <div className="bg-blue-50/50 p-3 border-b border-blue-100 flex items-center gap-2">
                <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
@@ -1005,13 +1105,46 @@ const OverviewView = ({ patient, onViewAllHistory, onUpdatePatient }: {
             </div>
          </div>
 
-         {/* 2. THÔNG TIN HÀNH CHÍNH (Administrative) */}
-         <div className="bg-white rounded-xl shadow-sm p-4 space-y-4 border border-gray-100">
-            <div className="flex items-center gap-2 mb-2 pb-2 border-b border-gray-100">
-               <ShieldCheck size={20} className="text-primary" />
-               <h3 className="font-bold text-gray-800">Hành chính & Bảo hiểm</h3>
+         {/* 2. LỊCH SỬ KHÁM (Accordian) */}
+         <AccordionCard 
+            title="Lịch sử khám" 
+            icon={<History size={20} className="text-purple-500" />}
+            rightElement={
+                <button 
+                  onClick={(e) => { e.stopPropagation(); onViewAllHistory(); }}
+                  className="text-xs font-bold text-primary flex items-center gap-1 hover:underline"
+                >
+                  Xem tất cả
+                </button>
+            }
+         >
+            <div className="relative pl-4 border-l-2 border-gray-100 space-y-5">
+               {extendedPatient.visitHistory?.slice(0, 3).map((visit, idx) => (
+                  <div key={idx} className="relative cursor-pointer hover:bg-gray-50 p-2 -ml-2 rounded-lg transition" onClick={onViewAllHistory}>
+                     <div className={`absolute -left-[13px] top-3 w-3 h-3 rounded-full border-2 border-white ${visit.type === 'Nội trú' ? 'bg-purple-500' : 'bg-blue-400'}`}></div>
+                     <div className="flex justify-between items-start">
+                        <div>
+                           <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded text-white mb-1 inline-block ${visit.type === 'Nội trú' ? 'bg-purple-500' : 'bg-blue-400'}`}>
+                              {visit.type}
+                           </span>
+                           <p className="font-bold text-gray-800 text-sm">{visit.diagnosis}</p>
+                           <p className="text-xs text-gray-500 mt-0.5">Khoa Ngoại TH • {visit.date}</p>
+                        </div>
+                        <span className="text-xs font-medium text-gray-400 bg-gray-50 px-1.5 py-0.5 rounded">
+                           {idx === 0 ? 'Lần này' : 'Cũ'}
+                        </span>
+                     </div>
+                  </div>
+               ))}
+               {(!extendedPatient.visitHistory || extendedPatient.visitHistory.length === 0) && <p className="text-gray-400 text-sm italic">Chưa có lịch sử khám.</p>}
             </div>
+         </AccordionCard>
 
+         {/* 3. THÔNG TIN HÀNH CHÍNH (Accordian) */}
+         <AccordionCard 
+            title="Hành chính & Bảo hiểm" 
+            icon={<ShieldCheck size={20} className="text-primary" />}
+         >
             <div className="grid grid-cols-2 gap-y-4 gap-x-2">
                <div>
                   <span className="text-xs text-gray-400 block mb-0.5">Đối tượng</span>
@@ -1055,17 +1188,14 @@ const OverviewView = ({ patient, onViewAllHistory, onUpdatePatient }: {
                   </div>
                </div>
             )}
-         </div>
+         </AccordionCard>
 
-         {/* 3. THÔNG TIN VIỆN PHÍ (Billing) */}
-         <div className="bg-white rounded-xl shadow-sm p-4 border border-gray-100">
-            <div className="flex items-center justify-between mb-4">
-               <h3 className="font-bold text-gray-800 flex items-center gap-2">
-                  <Wallet size={20} className="text-orange-500" /> Thông tin viện phí
-               </h3>
-               <span className="text-xs text-gray-400 bg-gray-100 px-2 py-0.5 rounded">Tạm tính</span>
-            </div>
-
+         {/* 4. THÔNG TIN VIỆN PHÍ (Accordian) */}
+         <AccordionCard 
+            title="Thông tin viện phí" 
+            icon={<Wallet size={20} className="text-orange-500" />}
+            rightElement={<span className="text-xs text-gray-400 bg-gray-100 px-2 py-0.5 rounded">Tạm tính</span>}
+         >
             {/* Financial Summary */}
             <div className="bg-gradient-to-r from-gray-800 to-gray-700 rounded-xl p-4 text-white mb-4 shadow-lg relative overflow-hidden">
                <div className="relative z-10">
@@ -1110,43 +1240,7 @@ const OverviewView = ({ patient, onViewAllHistory, onUpdatePatient }: {
                   ))}
                </div>
             </div>
-         </div>
-
-         {/* 4. LỊCH SỬ KHÁM (Visit History) */}
-         <div className="bg-white rounded-xl shadow-sm p-4 border border-gray-100">
-            <div className="flex items-center justify-between mb-3">
-               <h3 className="font-bold text-gray-800 flex items-center gap-2">
-                  <History size={20} className="text-purple-500" /> Lịch sử khám
-               </h3>
-               <button 
-                  onClick={onViewAllHistory}
-                  className="text-xs font-bold text-primary flex items-center gap-1 hover:underline"
-               >
-                  Xem tất cả <ArrowRight size={12}/>
-               </button>
-            </div>
-            
-            <div className="relative pl-4 border-l-2 border-gray-100 space-y-5">
-               {extendedPatient.visitHistory?.slice(0, 3).map((visit, idx) => (
-                  <div key={idx} className="relative cursor-pointer hover:bg-gray-50 p-2 -ml-2 rounded-lg transition" onClick={onViewAllHistory}>
-                     <div className={`absolute -left-[13px] top-3 w-3 h-3 rounded-full border-2 border-white ${visit.type === 'Nội trú' ? 'bg-purple-500' : 'bg-blue-400'}`}></div>
-                     <div className="flex justify-between items-start">
-                        <div>
-                           <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded text-white mb-1 inline-block ${visit.type === 'Nội trú' ? 'bg-purple-500' : 'bg-blue-400'}`}>
-                              {visit.type}
-                           </span>
-                           <p className="font-bold text-gray-800 text-sm">{visit.diagnosis}</p>
-                           <p className="text-xs text-gray-500 mt-0.5">Khoa Ngoại TH • {visit.date}</p>
-                        </div>
-                        <span className="text-xs font-medium text-gray-400 bg-gray-50 px-1.5 py-0.5 rounded">
-                           {idx === 0 ? 'Lần này' : 'Cũ'}
-                        </span>
-                     </div>
-                  </div>
-               ))}
-               {(!extendedPatient.visitHistory || extendedPatient.visitHistory.length === 0) && <p className="text-gray-400 text-sm italic">Chưa có lịch sử khám.</p>}
-            </div>
-         </div>
+         </AccordionCard>
 
          {/* Change Doctor Modal */}
          {isDoctorModalOpen && (

@@ -1,7 +1,14 @@
 
-import { Patient, LabResult, VitalSign, TimelineEvent, QuickNote } from './types';
+import { Patient, LabResult, VitalSign, TimelineEvent, QuickNote, Department } from './types';
 
 export const ROOM_OPTIONS = ['CC', 'P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8'];
+
+export const MOCK_DEPARTMENTS: Department[] = [
+  { id: 'DEP01', name: 'Khoa Ngoại Tổng Hợp', code: 'K.NTH', icon: 'scalpel' },
+  { id: 'DEP02', name: 'Khoa Ung Bướu', code: 'K.UB', icon: 'activity' },
+  { id: 'DEP03', name: 'Khoa Hồi Sức Cấp Cứu', code: 'K.HSCC', icon: 'stethoscope' },
+  { id: 'DEP04', name: 'Khoa Nội Tiêu Hóa', code: 'K.TH', icon: 'pill' },
+];
 
 export const MOCK_DOCTORS = [
   'BS.CKII Nguyễn Văn Hùng',
@@ -86,8 +93,10 @@ export const MOCK_LABS: LabResult[] = [
 ];
 
 export const MOCK_PATIENTS: Patient[] = [
+  // DEP01: Khoa Ngoại Tổng Hợp
   {
     id: '1',
+    departmentId: 'DEP01',
     patientId: '24001234',
     recordId: 'HS-24-0056',
     code: 'BA-240901',
@@ -153,36 +162,13 @@ export const MOCK_PATIENTS: Patient[] = [
                status: 'Completed', conclusion: 'Gan nhiễm mỡ độ 1', hasPDF: true, hasPACS: true
             }
          ]
-       },
-       {
-         id: 'V2',
-         date: '15/11/2023',
-         dischargeDate: '20/11/2023',
-         type: 'Nội trú',
-         diagnosis: 'Viêm phế quản cấp',
-         totalCost: 4200000,
-         department: 'Khoa Nội Hô Hấp',
-         doctor: 'BS. Trần Thị B',
-         dischargeStatus: 'Đỡ, giảm',
-         labs: [
-            { category: 'Hematology', count: 2, hasPDF: true, hasPACS: false },
-            { category: 'Imaging', count: 1, hasPDF: true, hasPACS: true }
-         ],
-         labResults: [
-            {
-               id: 'HL3', name: 'X-Quang Ngực Thẳng', category: 'Imaging', requestTime: '10:00 15/11',
-               status: 'Completed', conclusion: 'Rốn phổi đậm, không có hình ảnh đông đặc', hasPDF: true, hasPACS: true
-            },
-            {
-               id: 'HL4', name: 'Công thức máu', category: 'Hematology', requestTime: '08:00 15/11',
-               status: 'Abnormal', value: 'WBC 14.2', unit: 'G/L', conclusion: 'Bạch cầu tăng', hasPDF: true, hasPACS: false
-            }
-         ]
        }
     ]
   },
+  // DEP03: Khoa Hồi Sức Cấp Cứu
   {
     id: '2',
+    departmentId: 'DEP03', 
     patientId: '24005678',
     recordId: 'HS-24-0099',
     code: 'BA-240902',
@@ -233,8 +219,10 @@ export const MOCK_PATIENTS: Patient[] = [
        }
     ]
   },
+  // DEP01: Khoa Ngoại Tổng Hợp
   {
     id: '3',
+    departmentId: 'DEP01',
     patientId: '24009911',
     recordId: 'HS-24-0102',
     code: 'BA-240903',
@@ -261,8 +249,10 @@ export const MOCK_PATIENTS: Patient[] = [
       address: 'Vân Nội, Đông Anh, Hà Nội'
     },
   },
+  // DEP01: Khoa Ngoại Tổng Hợp
   {
     id: '4',
+    departmentId: 'DEP01',
     patientId: '24003322',
     recordId: 'HS-24-0044',
     code: 'BA-240899',
@@ -299,6 +289,66 @@ export const MOCK_PATIENTS: Patient[] = [
       }
     ]
   },
+  // DEP02: Khoa Ung Bướu (NEW)
+  {
+    id: '5',
+    departmentId: 'DEP02',
+    patientId: '24015678',
+    recordId: 'HS-24-0210',
+    code: 'BA-241105',
+    name: 'Vũ Thị Hoa',
+    age: 62,
+    dob: '10/02/1962',
+    address: 'Tiên Dương, Đông Anh, Hà Nội',
+    gender: 'Nữ',
+    bed: '03',
+    room: 'P2',
+    diagnosis: 'K Giáp trạng T4aN1M0',
+    secondaryDiagnoses: ['[I10] - Tăng huyết áp'],
+    admissionDate: '2024-05-20',
+    status: 'Stable',
+    tags: ['Chờ mổ', 'Tiểu đường'],
+    insuranceType: 'BHYT',
+    totalCost: 4500000,
+    paidAmount: 1000000,
+    attendingDoctors: ['BS. Nguyễn Thị Mai'],
+    relativeInfo: {
+      name: 'Nguyễn Văn Tâm',
+      relationship: 'Con trai',
+      phone: '0912 345 678',
+      address: 'Tiên Dương, Đông Anh, Hà Nội'
+    }
+  },
+  // DEP04: Khoa Nội Tiêu Hóa (NEW)
+  {
+    id: '6',
+    departmentId: 'DEP04',
+    patientId: '24018899',
+    recordId: 'HS-24-0305',
+    code: 'BA-241212',
+    name: 'Hoàng Văn Nam',
+    age: 40,
+    dob: '22/09/1984',
+    address: 'Võng La, Đông Anh, Hà Nội',
+    gender: 'Nam',
+    bed: '01',
+    room: 'P3',
+    diagnosis: 'Viêm tụy cấp thể phù nề',
+    secondaryDiagnoses: ['[K70] - Bệnh gan do rượu'],
+    admissionDate: '2024-05-21',
+    status: 'New',
+    tags: ['Nhịn ăn', 'Theo dõi đau bụng'],
+    insuranceType: 'BHYT',
+    totalCost: 2100000,
+    paidAmount: 0,
+    attendingDoctors: ['BS. Trần Thị B'],
+    relativeInfo: {
+      name: 'Lê Thị Thu',
+      relationship: 'Vợ',
+      phone: '0989 123 123',
+      address: 'Võng La, Đông Anh, Hà Nội'
+    }
+  }
 ];
 
 export const MOCK_VITALS: VitalSign[] = [

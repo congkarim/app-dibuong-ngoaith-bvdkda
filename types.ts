@@ -1,6 +1,7 @@
 
 export interface Patient {
   id: string;
+  departmentId?: string; // ID Khoa quản lý (VD: DEP01)
   patientId?: string; // ID Bệnh nhân (IDBN)
   recordId?: string; // Mã hồ sơ
   code: string; // Mã bệnh án
@@ -150,12 +151,22 @@ export interface PatientNote {
 }
 
 // --- AUTH Types ---
+
+export interface Department {
+  id: string;
+  name: string;
+  code: string;
+  icon?: string; // 'scalpel' | 'stethoscope' | 'activity'
+}
+
 export interface User {
   id: string;
   username: string;
   fullName: string;
-  department: string; // e.g. "Khoa Ngoại Tổng Hợp"
   role: 'Doctor' | 'Nurse' | 'Admin';
+  // department: string; // Deprecated, use availableDepartments
+  availableDepartments: Department[];
+  defaultDepartmentId?: string; // ID khoa mặc định nếu user đã chọn
 }
 
 export interface AuthResponse {

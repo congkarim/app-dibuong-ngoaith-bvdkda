@@ -6,7 +6,7 @@ import {
   ArrowRightLeft, X, CheckCircle, UserPlus, UserCheck
 } from '../components/Icons';
 import { ROOM_OPTIONS } from '../constants'; // Removed MOCK_PATIENTS import
-import { Patient } from '../types';
+import { Patient, Department } from '../types';
 import { db } from '../utils/db';
 
 type FilterType = 'MyPatients' | 'New' | 'PostOp' | 'DischargePending' | 'All';
@@ -20,6 +20,9 @@ const PatientListPage: React.FC = () => {
   const [roomFilter, setRoomFilter] = useState<string>('All');
   const [searchTerm, setSearchTerm] = useState('');
 
+  // Department State
+  const [currentDept, setCurrentDept] = useState<Department | null>(null);
+
   // Edit Room Modal State
   const [editingPatient, setEditingPatient] = useState<Patient | null>(null);
   const [newRoom, setNewRoom] = useState('');
@@ -28,7 +31,7 @@ const PatientListPage: React.FC = () => {
   // Simulated Current Logged In User
   const CURRENT_USER_NAME = 'BS.CKII Nguyễn Văn Hùng';
 
-  // Load data from IDB
+  // Load data from IDB & Department from LS
   const loadPatients = async () => {
     try {
       const data = await db.getAllPatients();
@@ -41,19 +44,33 @@ const PatientListPage: React.FC = () => {
   };
 
   useEffect(() => {
-    // Initial load
+    // 1. Get Department Info
+    const deptStr = localStorage.getItem('current_department');
+    if (deptStr) {
+      setCurrentDept(JSON.parse(deptStr));
+    } else {
+      // Fallback if no department selected (should theoretically redirect to select)
+      navigate('/select-department');
+    }
+
+    // 2. Initial load
     loadPatients();
 
-    // Listen for sync updates
+    // 3. Listen for sync updates
     const handleSync = () => {
       console.log('UI received sync event, reloading...');
       loadPatients();
     };
     window.addEventListener('data-synced', handleSync);
     return () => window.removeEventListener('data-synced', handleSync);
-  }, []);
+  }, [navigate]);
 
   const filteredPatients = patients.filter(p => {
+    // DEPARTMENT FILTER
+    if (currentDept && p.departmentId && p.departmentId !== currentDept.id) {
+       return false;
+    }
+
     // Search Filter
     const term = searchTerm.toLowerCase();
     const matchesSearch = 
@@ -142,7 +159,8 @@ const PatientListPage: React.FC = () => {
                <User size={20} />
              </button>
              <div onClick={() => navigate('/profile')} className="cursor-pointer">
-               <h1 className="font-bold text-lg leading-tight">Khoa Ngoại TH</h1>
+               {/* Display Current Department Name */}
+               <h1 className="font-bold text-lg leading-tight">{currentDept ? currentDept.name : 'Khoa Ngoại TH'}</h1>
                <span className="text-xs text-green-100 opacity-90 flex items-center gap-1">
                   BS. Hùng
                </span>
@@ -214,6 +232,12 @@ const PatientListPage: React.FC = () => {
         ) : (
            <div className="text-center py-10 text-gray-400">
              <p>Không tìm thấy bệnh nhân nào.</p>
+             {/* Hint for demo purposes if list is empty */}
+             {patients.length > 0 && (
+                <p className="text-xs text-gray-300 mt-2">
+                   (Bệnh nhân thuộc khoa khác đã bị ẩn)
+                </p>
+             )}
            </div>
         )}
       </div>

@@ -25,7 +25,34 @@ const LoginPage: React.FC = () => {
       localStorage.setItem('user_info', JSON.stringify(data.user));
       
       console.log('Login success:', data.user.fullName);
-      navigate('/patients');
+
+      // --- LOGIC CHỌN KHOA ---
+      // Nếu User đã có khoa mặc định -> Vào thẳng danh sách
+      if (data.user.defaultDepartmentId) {
+        // Tìm department object tương ứng để lưu vào session hiện tại
+        const defaultDept = data.user.availableDepartments.find(d => d.id === data.user.defaultDepartmentId);
+        if (defaultDept) {
+          localStorage.setItem('current_department', JSON.stringify(defaultDept));
+          navigate('/patients');
+          return;
+        }
+      }
+
+      // Nếu User có nhiều khoa và chưa set mặc định -> Chuyển hướng sang trang chọn khoa
+      if (data.user.availableDepartments && data.user.availableDepartments.length > 0) {
+        // Nếu chỉ có 1 khoa -> Tự động chọn luôn
+        if (data.user.availableDepartments.length === 1) {
+          localStorage.setItem('current_department', JSON.stringify(data.user.availableDepartments[0]));
+          navigate('/patients');
+        } else {
+          // Nhiều khoa -> Trang chọn khoa
+          navigate('/select-department');
+        }
+      } else {
+        // Fallback: Không có khoa nào (Admin?) -> Vào list (hoặc trang lỗi)
+        navigate('/patients');
+      }
+
     } catch (err: any) {
       setError(err.message || 'Đăng nhập thất bại. Vui lòng thử lại.');
     } finally {
@@ -41,7 +68,7 @@ const LoginPage: React.FC = () => {
             <Activity size={32} />
           </div>
           <h1 className="text-2xl font-bold text-gray-800 text-center uppercase">BVĐK Đông Anh</h1>
-          <p className="text-gray-500 font-medium mt-1">Khoa Ngoại Tổng Hợp - Đi Buồng</p>
+          <p className="text-gray-500 font-medium mt-1">Hệ thống Đi Buồng Thông Minh</p>
         </div>
 
         <form onSubmit={handleLogin} className="space-y-5">
